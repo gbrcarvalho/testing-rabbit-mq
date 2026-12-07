@@ -61,7 +61,7 @@
   },
   {
     "command": "npm test",
-    "description": "Fase 2 - Execução dos testes unitários (3 testes passando)",
+    "description": "Fase 2 - Execução dos testes unitários",
     "step": 13
   },
   {
@@ -78,5 +78,100 @@
     "command": "Invoke-RestMethod -Uri 'http://localhost:3100/messages' -Method Post -ContentType 'application/json' -Body '{\"content\":\"Ola, mensagem de teste!\"}'",
     "description": "Fase 2 - Teste do fluxo produtor/consumidor via POST /messages",
     "step": 16
+  },
+  {
+    "command": "npm install amqplib",
+    "description": "Fase 3 - Instalação do client AMQP para RabbitMQ",
+    "step": 17
+  },
+  {
+    "command": "npm install -D @types/amqplib",
+    "description": "Fase 3 - Instalação das tipagens do amqplib",
+    "step": 18
+  },
+  {
+    "command": "write docker-compose.yml",
+    "description": "Fase 3 - RabbitMQ via Docker (5672 AMQP e 15672 Management UI)",
+    "step": 19
+  },
+  {
+    "command": "write .env.example",
+    "description": "Fase 3 - Exemplo de configuração (BROKER_TYPE, RABBITMQ_URL, PORT)",
+    "step": 20
+  },
+  {
+    "command": "write .env",
+    "description": "Fase 3 - Configuração local com BROKER_TYPE=mock",
+    "step": 21
+  },
+  {
+    "command": "edit .gitignore",
+    "description": "Fase 3 - Adição do .env ao .gitignore",
+    "step": 22
+  },
+  {
+    "command": "write src/broker/rabbitmq-broker.adapter.ts",
+    "description": "Fase 3 - RabbitMQBrokerAdapter implementando MessageBroker com amqplib",
+    "step": 23
+  },
+  {
+    "command": "write src/broker/broker.module.ts",
+    "description": "Fase 3 - Provider com useFactory escolhendo mock ou rabbitmq via BROKER_TYPE",
+    "step": 24
+  },
+  {
+    "command": "write src/main.ts",
+    "description": "Fase 3 - Carregamento do .env (process.loadEnvFile) e enableShutdownHooks",
+    "step": 25
+  },
+  {
+    "command": "npm run build",
+    "description": "Fase 3 - Compilação do projeto",
+    "step": 26
+  },
+  {
+    "command": "npm run lint",
+    "description": "Fase 3 - Lint do projeto",
+    "step": 27
+  },
+  {
+    "command": "npm test",
+    "description": "Fase 3 - Testes unitários",
+    "step": 28
+  },
+  {
+    "command": "node --input-type=module -e \"import * as amqp from 'amqplib'; console.log(typeof amqp.connect)\"",
+    "description": "Fase 3 - Sanidade do import ESM do amqplib",
+    "step": 29
+  },
+  {
+    "command": "$env:PORT='3101'; node dist/main.js",
+    "description": "Fase 3 - Validação em modo mock (fallback do .env)",
+    "step": 30
+  },
+  {
+    "command": "Invoke-RestMethod -Uri 'http://localhost:3101/messages' -Method Post -ContentType 'application/json' -Body '{...}'",
+    "description": "Fase 3 - POST /messages confirmando que o mock continua funcionando",
+    "step": 31
+  },
+  {
+    "command": "$env:BROKER_TYPE='rabbitmq'; $env:PORT='3102'; node dist/main.js",
+    "description": "Fase 3 - Verificação da seleção do RabbitMQBrokerAdapter (falhou com ECONNREFUSED pois não há Docker/RabbitMQ nesta máquina)",
+    "step": 32
+  },
+  {
+    "command": "edit src/broker/broker.module.ts",
+    "description": "Extração da factory createBroker para permitir teste da seleção por BROKER_TYPE",
+    "step": 33
+  },
+  {
+    "command": "write src/broker/broker.module.spec.ts",
+    "description": "Testes da seleção do broker: unset/mock usam InMemory, rabbitmq usa RabbitMQ e conecta, valor inválido lança erro",
+    "step": 34
+  },
+  {
+    "command": "npm run lint && npm test && npm run build",
+    "description": "Validação final: lint, 6 testes passando e build",
+    "step": 35
   }
 ]
