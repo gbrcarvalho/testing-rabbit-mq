@@ -8,3 +8,7 @@ Quero um plano para a implementação mais básica possível, começando com um 
 # Prompt 2
 
 divida esse plano em tarefas menores e mais detalhadas, sugerindo um passo a passo para cada uma.
+
+# Prompt 3
+
+Faça de conta que voce ira executar o plano, e ao inves de executar voce loga todos os seus passos no arquivo MICRO-TASKS.md.

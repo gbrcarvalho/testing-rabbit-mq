@@ -25,4 +25,5 @@ Esse projeto foi feito com o objetivo inicial de estudar a tecnologia de Message
 ### Feito:
 
 * A partir do [Prompt 1](./prompts.md) foi gerado o [PLAN.md](./PLAN.md)
-* A partir do [Prompt 2](./prompts.md) foi gerado o [PLAN.md](./PLAN.md)
+* A partir do [Prompt 2](./prompts.md) foi gerado o [PLAN-DETAILS.md](./PLAN-DETAILS.md)
+* A partir do [Prompt 3](./prompts.md) foi gerado o [MICRO-TASKS.md](./PLAN.md)
