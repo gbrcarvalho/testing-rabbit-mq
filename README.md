@@ -1,132 +1,157 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Testando RabbitMQ
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Projeto de estudo para entender, na prática, como funciona um **message broker** usando **RabbitMQ** com **NestJS + TypeScript**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A aplicação é um backend HTTP mínimo que **publica** mensagens em uma fila e **consome** essas mesmas mensagens. Para facilitar o aprendizado e permitir rodar sem infraestrutura, a comunicação passa por uma abstração (`MessageBroker`) com duas implementações:
 
-## Description
+- **mock em memória** (`BROKER_TYPE=mock`, padrão) — sem dependências externas;
+- **RabbitMQ real** (`BROKER_TYPE=rabbitmq`) — via Docker + `amqplib`.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+A troca entre as implementações é feita **apenas por variável de ambiente**, sem alterar controller, service ou consumer.
 
-## Project setup
+## Stack
 
-```bash
-$ npm install
+- Node.js 24+
+- NestJS 12 (ESM)
+- TypeScript
+- RabbitMQ 3 (Docker) + `amqplib`
+- Vitest (testes) e oxlint (lint)
+
+## Como funciona
+
+```
+POST /messages
+      │
+      ▼
+MessagesController ──▶ MessagesService ──publish──▶ MessageBroker
+                                                         │
+                                          ┌──────────────┴──────────────┐
+                                          ▼                             ▼
+                                 InMemoryBrokerAdapter        RabbitMQBrokerAdapter
+                                   (mock, EventEmitter)        (fila "test-queue")
+                                          │                             │
+                                          └──────────┬──────────────────┘
+                                                     ▼
+                                            MessagesConsumer
+                                        (assina "test-queue" e loga)
 ```
 
-## Compile and run the project
+## Estrutura
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```
+src/
+├── main.ts                        # bootstrap, carrega .env, shutdown hooks
+├── app.module.ts                  # módulo raiz
+├── broker/
+│   ├── message-broker.interface.ts   # porta (contrato) do broker
+│   ├── broker.module.ts              # escolhe mock ou RabbitMQ (BROKER_TYPE)
+│   ├── in-memory-broker.adapter.ts   # implementação mock
+│   └── rabbitmq-broker.adapter.ts    # implementação real (AMQP)
+└── messages/
+    ├── messages.controller.ts     # POST /messages
+    ├── messages.service.ts        # publica na fila
+    ├── messages.consumer.ts       # assina a fila e loga
+    └── messages.module.ts
 ```
 
-## Run tests
+## Pré-requisitos
+
+- Node.js 24+
+- Docker (opcional — necessário apenas para o RabbitMQ real)
+
+## Instalação
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+cp .env.example .env
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Rodando em modo mock (sem Docker)
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+A aplicação sobe em `http://localhost:3000` (configurável por `PORT`).
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+### Testando a rota
 
 ```bash
-$ npx @nestjs/observe link
+curl -X POST http://localhost:3000/messages \
+  -H "Content-Type: application/json" \
+  -d '{"content":"Olá, fila!"}'
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+Resposta esperada:
 
-Or do it by hand:
+```json
+{
+  "result": "Message published!",
+  "queue": "test-queue",
+  "message": {
+    "id": "0b48f6ad-...",
+    "content": "Olá, fila!",
+    "createdAt": "2026-12-07T05:50:30.807Z"
+  }
+}
+```
+
+No console, o ciclo completo aparece assim:
+
+```
+[InMemoryBroker] Publicando na fila "test-queue": { ... }
+[MessagesConsumer] Mensagem consumida da fila "test-queue": { ... }
+```
+
+## Rodando com o RabbitMQ real
+
+1. Suba o broker:
 
 ```bash
-$ npm install @nestjs/observe
+docker compose up -d
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+2. No `.env`, configure:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```env
+BROKER_TYPE=rabbitmq
+RABBITMQ_URL=amqp://guest:guest@localhost:5672
+```
 
-## Resources
+3. Suba a aplicação e faça o mesmo `POST /messages`:
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+npm run start:dev
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+4. Confira a fila `test-queue` no painel de gerenciamento: <http://localhost:15672> (usuário/senha: `guest`/`guest`).
 
-## Support
+> Se o RabbitMQ não estiver acessível, a aplicação **não sobe** (fail-fast na conexão).
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Configuração (`.env`)
 
-## Stay in touch
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `BROKER_TYPE` | `mock` | `mock` (em memória) ou `rabbitmq` (real) |
+| `RABBITMQ_URL` | `amqp://guest:guest@localhost:5672` | URL AMQP usada quando `BROKER_TYPE=rabbitmq` |
+| `PORT` | `3000` | Porta HTTP da aplicação |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Scripts
 
-## License
+| Comando | O que faz |
+|---|---|
+| `npm run start:dev` | Sobe em modo watch |
+| `npm run start` | Sobe sem watch |
+| `npm run build` | Compila para `dist/` |
+| `npm run start:prod` | Executa o build (`dist/main`) |
+| `npm test` | Testes unitários (Vitest) |
+| `npm run lint` | Lint (oxlint) |
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Documentação
+
+- [IMPLEMENTATION.md](./IMPLEMENTATION.md) — detalhes das Fases 1, 2 e 3, decisões e limitações
+- [PLAN.md](./PLAN.md) — plano geral
+- [PLAN-DETAILS.md](./PLAN-DETAILS.md) — plano detalhado
+- [MICRO-TASKS.md](./MICRO-TASKS.md) — micro-tarefas e status
+- [implementation-log.md](./implementation-log.md) — log dos comandos executados
+- [notes.md](./notes.md) — anotações de estudo

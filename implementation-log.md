@@ -173,5 +173,35 @@
     "command": "npm run lint && npm test && npm run build",
     "description": "Validação final: lint, 6 testes passando e build",
     "step": 35
+  },
+  {
+    "command": "write README.md",
+    "description": "Docs - README específico do projeto (objetivo, arquitetura, execução mock/RabbitMQ, config e scripts)",
+    "step": 36
+  },
+  {
+    "command": "write notes.md",
+    "description": "Docs - atualização da seção Feito com Fases 1-3 e correção do link do MICRO-TASKS",
+    "step": 37
+  },
+  {
+    "command": "write MICRO-TASKS.md",
+    "description": "Docs - checkboxes atualizados, divergências corrigidas e pendências de Docker/Fase 4 mantidas",
+    "step": 38
+  },
+  {
+    "command": "edit prompts.md",
+    "description": "Docs - registro dos Prompts 4 a 11 no histórico",
+    "step": 39
+  },
+  {
+    "command": "edit PLAN.md",
+    "description": "Docs - marcação de status por fase no plano geral",
+    "step": 40
+  },
+  {
+    "command": "edit PLAN-DETAILS.md",
+    "description": "Docs - marcação de status por fase no plano detalhado",
+    "step": 41
   }
 ]

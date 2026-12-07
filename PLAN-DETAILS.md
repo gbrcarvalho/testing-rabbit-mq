@@ -2,6 +2,8 @@
 
 ## 🛠️ Fase 1: Setup do Projeto e Arquitetura de Adaptadores
 
+> **Status:** ✅ Concluída.
+
 ### Tarefa 1.1: Inicialização do Projeto NestJS
 - **Passo 1:** Executar o comando de criação do projeto NestJS na raiz atual (`npx @nestjs/cli new . --skip-git`).
 - **Passo 2:** Limpar arquivos padrão desnecessários (como `app.controller.spec.ts`, etc., se desejar).
@@ -22,6 +24,8 @@
 
 ## 🧪 Fase 2: Implementação do Mock (Em Memória)
 
+> **Status:** ✅ Concluída — com ajustes: token via classe abstrata `MessageBroker` e consumer em `MessagesConsumer`.
+
 ### Tarefa 2.1: Criar o `InMemoryBrokerAdapter`
 - **Passo 1:** Criar o arquivo `in-memory-broker.adapter.ts` implementando a interface `MessageBroker`.
 - **Passo 2:** Utilizar internamente o `EventEmitter` do Node.js para simular o envio e recebimento de mensagens entre produtor e consumidor de forma assíncrona.
@@ -39,6 +43,8 @@
 ---
 
 ## 🐳 Fase 3: Introdução do RabbitMQ Real via Docker
+
+> **Status:** ⚠️ Implementada; subir o container e validar a UI continua pendente (Docker indisponível).
 
 ### Tarefa 3.1: Configurar o Docker Compose
 - **Passo 1:** Criar o arquivo `docker-compose.yml` na raiz do projeto:
@@ -68,6 +74,8 @@
 ---
 
 ## 🚀 Fase 4: Testes Práticos e Validação Final
+
+> **Status:** ⏳ Pendente.
 
 ### Tarefa 4.1: Validação com RabbitMQ Real
 - **Passo 1:** Alterar o `.env` para `BROKER_TYPE=rabbitmq`.
