@@ -8,7 +8,9 @@ Esse projeto foi feito com o objetivo inicial de estudar a tecnologia de Message
 
 * Git para controle de versão: Processo simples, commits atômicos de cada passo feito;
 
-* OpenCode como agente de planejamento: Modelo Gemini 3.5 Flash Lite, Google, high;
+* OpenCode como agente:
+  * Planejamento: Gemini 3.5 Flash Lite (Google, variante `high`)
+  * Implementação: DeepSeek V4.1 Flash Free (provedor `opencode`, modelo `deepseek-v4.1-flash-free`, variante `low`)
 
 * Tecnologias: Linguagem TypeScript com o framework backend NestJS;
 
